@@ -1,37 +1,42 @@
 import streamlit as st
 import pandas as pd
-from database.mongodb import student_collection
+
+from ..database.mongodb import students_collection
+
 st.title("student list")
+
 search = st.text_input(
     "serach student"
 )
 query = {}
+
 if search:
-    query = {
-        "$or": [
-    {
-     "first_name":{
-         "$regex":search,
-         "$option":"i"
+     
+     query = {
+          "$or":[
+               {
+                    "first_name":{
+                         "$regrx":search,
+                         "$options":"i"
+                    }
+               },
+
+               {
+                    "email":{
+                         "$regrx":search,
+                         "$options":"i"
+                         
+                    }
+               }
+          ]
      }
-    }, 
-{
-                "email":{
-           "$regex":search,
-           "$option":"i"
-       }
-   }
-]
 
-}
-
-student = list(
-   student_collection.find(query)
+students = list(
+     students_collection.find(query)
 )
-if student:
-        for student in student:
-            student["_id"]
-        str(student["_id"])
+if students:
+        for student in students:
+            student["_id"] = str(student["_id"])
         df = pd.DataFrame(student)
         st.dataframe(
             df,
